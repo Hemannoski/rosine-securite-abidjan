@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecuriMap - Analyse prédictive des risques urbains</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Notre CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="particles"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-halos"></i>
+                <h1>Securi<span class="accent">Map</span></h1>
+            </div>
+            <div class="datetime" id="datetime">
+                <span><i class="far fa-calendar"></i> <span id="date">---</span></span>
+                <span><i class="far fa-clock"></i> <span id="time">---</span></span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Map Container -->
+            <div class="map-container">
+                <div id="map"></div>
+                <div class="map-overlay">
+                    <i class="fas fa-crosshairs"></i> Cliquez sur la carte pour sélectionner
+                </div>
+            </div>
+
+            <!-- Formulaire -->
+            <!-- Formulaire - Section à remplacer dans index.html -->
+<div class="form-panel">
+    <div class="form-title">
+        <i class="fas fa-clipboard-list"></i>
+        Paramètres d'analyse
+    </div>
+
+    <form id="riskForm">
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label class="form-label">
+                    <i class="fas fa-map-pin"></i>
+                    Adresse ou quartier
+                </label>
+                <input type="text" class="form-control" id="address" placeholder="ex: Cocody, Angré...">
+            </div>
+
+            <!-- NOUVEAU : Champ Sexe -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-venus-mars"></i>
+                    Sexe
+                </label>
+                <select class="form-control" id="gender">
+                    <option value="male">Masculin</option>
+                    <option value="female">Féminin</option>
+                    <option value="other">Autre</option>
+                </select>
+            </div>
+
+            <!-- NOUVEAU : Champ Âge -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-calendar-alt"></i>
+                    Âge
+                </label>
+                <select class="form-control" id="ageGroup">
+                    <option value="child">Enfant (-12 ans)</option>
+                    <option value="teen">Adolescent (12-17 ans)</option>
+                    <option value="adult" selected>Adulte (18-60 ans)</option>
+                    <option value="senior">Senior (60+ ans)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-clock"></i>
+                    Heure de présence
+                </label>
+                <input type="time" class="form-control" id="presenceTime" value="20:00">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-calendar"></i>
+                    Date
+                </label>
+                <input type="date" class="form-control" id="presenceDate">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-person-walking"></i>
+                    Mode de déplacement
+                </label>
+                <select class="form-control" id="transportMode">
+                    <option value="walk">À pied</option>
+                    <option value="car">Voiture</option>
+                    <option value="taxi">Taxi/VTC</option>
+                    <option value="bus">Transport en commun</option>
+                    <option value="moto">Moto/scooter</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-moon"></i>
+                    Période
+                </label>
+                <select class="form-control" id="period">
+                    <option value="day">Jour (6h-18h)</option>
+                    <option value="evening" selected>Soirée (18h-22h)</option>
+                    <option value="night">Nuit (22h-6h)</option>
+                </select>
+            </div>
+
+            <!-- NOUVEAU : Accompagnement -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-users"></i>
+                    Accompagnement
+                </label>
+                <select class="form-control" id="companion">
+                    <option value="alone" selected>Seul(e)</option>
+                    <option value="with-friends">Entre amis</option>
+                    <option value="with-family">En famille</option>
+                    <option value="with-children">Avec enfant(s)</option>
+                    <option value="group">Groupe organisé</option>
+                </select>
+            </div>
+
+            <div class="form-group full-width slider-container">
+                <label class="form-label">
+                    <i class="fas fa-chart-line"></i>
+                    Niveau de vie du quartier
+                </label>
+                <span class="slider-value" id="livingValue">5/10</span>
+                <input type="range" id="livingLevel" min="1" max="10" value="5">
+            </div>
+
+            <div class="form-group full-width">
+                <label class="form-label">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Facteurs de risque supplémentaires
+                </label>
+                <div class="checkbox-group" id="riskFactors">
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="isole"> Zone isolée
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="peu-eclaire"> Peu éclairé
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="commerces"> Commerces de nuit
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="transport"> Proche transport
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="touristique"> Zone touristique
+                    </label>
+                </div>
+            </div>
+
+            <!-- NOUVEAU : Statut -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-id-card"></i>
+                    Statut
+                </label>
+                <select class="form-control" id="status">
+                    <option value="resident" selected>Résident(e)</option>
+                    <option value="tourist">Touriste</option>
+                    <option value="student">Étudiant(e)</option>
+                    <option value="worker">Travailleur(se)</option>
+                    <option value="visitor">Visiteur occasionnel</option>
+                </select>
+            </div>
+
+            <!-- NOUVEAU : Objets de valeur -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-gem"></i>
+                    Objets de valeur visibles
+                </label>
+                <select class="form-control" id="valuables">
+                    <option value="none" selected>Aucun</option>
+                    <option value="phone">Téléphone visible</option>
+                    <option value="laptop">Ordinateur</option>
+                    <option value="jewelry">Bijoux</option>
+                    <option value="multiple">Plusieurs objets</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="analyze-btn">
+            <i class="fas fa-shield-halos"></i>
+            Analyser les risques
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </form>
+</div>
+        </div>
+
+        <!-- Statistiques prévisualisées -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-value" id="globalRisk">--</div>
+                <div class="stat-label">Risque global</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value" id="nightRisk">--</div>
+                <div class="stat-label">Risque nocturne</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shield"></i>
+                </div>
+                <div class="stat-value" id="confidence">--</div>
+                <div class="stat-label">Indice confiance</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de résultats -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-chart-pie"></i> Analyse détaillée</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            
+            <div id="resultContent"></div>
+            
+            <div class="charts-grid">
+                <div class="chart-box">
+                    <h3><i class="fas fa-sun"></i> Risque horaire</h3>
+                    <div id="hourlyRisk"></div>
+                </div>
+                <div class="chart-box">
+                    <h3><i class="fas fa-calendar-week"></i> Tendances</h3>
+                    <div id="trends"></div>
+                </div>
+            </div>
+
+            <div class="timeline" id="timeline"></div>
+
+            <div class="modal-footer">
+                <i class="fas fa-database"></i> Analyse basée sur les données historiques et en temps réel
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/risk-calculator.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
